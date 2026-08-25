@@ -60,13 +60,13 @@ Growtopia Service World: **OLXLVL**
 
 The world name is centralized in [`config/site.ts`](config/site.ts). The top world panel and copied service results both read from that setting.
 
-The separate custom artwork beside the world information is configured as:
+The small custom image badge above the world information is configured as:
 
 ```text
-public/world/service-image.png
+public/world/world-icon.png
 ```
 
-Replace that one file to update the artwork without changing code. A square or 4:3 PNG around **768×768** or **1024×768** is recommended. The panel uses a 4:3 container with `object-fit: contain`, so the image remains independent from the `OLXLVL` world name and is never stretched. If the file is unavailable, the interface shows a quiet patterned placeholder instead of a broken image.
+Replace that one file to update the badge without changing code. A square PNG around **96×96** or **192×192** is recommended for crisp high-density displays. The compact square uses `object-fit: contain`, so the image remains independent from the `OLXLVL` world name and is never stretched. If the file is unavailable, the interface shows a quiet patterned tile with a minimal image mark instead of a broken image.
 
 ## Development
 
