@@ -13,6 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://xp-service-calculator.gokalpozbilgic.chatgpt.site'),
   title: 'XP Service Calculator',
   description:
     'Exact Growtopia leveling XP calculator with optimized fastest and cheapest service combinations.',
@@ -20,11 +21,20 @@ export const metadata: Metadata = {
     title: 'XP Service Calculator',
     description: 'Growtopia Leveling Calculator',
     type: 'website',
+    images: [
+      {
+        url: '/og.png',
+        width: 1731,
+        height: 909,
+        alt: 'XP Service Calculator — Growtopia Leveling Calculator',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'XP Service Calculator',
     description: 'Growtopia Leveling Calculator',
+    images: ['/og.png'],
   },
 };
 
