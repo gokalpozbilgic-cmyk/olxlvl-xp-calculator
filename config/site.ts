@@ -1,0 +1,6 @@
+export const siteConfig = {
+  name: "XP Service Calculator",
+  subtitle: "Growtopia Leveling Calculator",
+  description:
+    "Exact Growtopia XP planning with optimized fastest and cheapest service combinations.",
+} as const;
