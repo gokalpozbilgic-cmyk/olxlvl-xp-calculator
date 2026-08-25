@@ -27,7 +27,7 @@ export function CurrencyAmount({
 
   return (
     <span
-      className={`inline-flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold tabular-nums ${
+      className={`inline-grid max-w-full grid-flow-col auto-cols-max items-center gap-x-3 font-semibold tabular-nums ${
         prominent
           ? "text-[clamp(1.55rem,5vw,2.45rem)] tracking-[-0.04em] text-white"
           : "text-sm text-slate-200"
@@ -51,8 +51,8 @@ export function CurrencyAmount({
             ) : (
               <Image
                 alt={`${denominationLabels[denomination]} icon`}
-                className="size-6 shrink-0 object-contain [image-rendering:pixelated]"
-                height={24}
+                className={`${prominent ? "size-8" : "size-6"} shrink-0 object-contain [image-rendering:pixelated]`}
+                height={prominent ? 32 : 24}
                 onError={() =>
                   setFailedImages((current) =>
                     current.includes(denomination)
@@ -61,11 +61,13 @@ export function CurrencyAmount({
                   )
                 }
                 src={`/currency/${denomination.toLowerCase()}.png`}
-                width={24}
+                title={denominationLabels[denomination]}
+                unoptimized
+                width={prominent ? 32 : 24}
               />
             )}
             <span>{value}</span>
-            <span className={prominent ? "text-slate-400" : "text-slate-500"}>
+            <span className="sr-only">
               {denomination}
             </span>
           </span>

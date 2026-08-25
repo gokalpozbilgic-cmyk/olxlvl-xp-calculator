@@ -2,7 +2,15 @@
 
 A focused Growtopia leveling utility for a private service team. Enter a current level, the XP already earned inside that level, and a target level. The app calculates the exact XP gap and uses an exhaustive bounded search to return exactly two pack combinations: **Fastest** and **Cheapest**.
 
-The calculator is local-only at runtime: it has no database, accounts, API calls, scraping, or dependency on another calculator.
+The calculation itself is local-only at runtime: it has no database, accounts, scraping, or dependency on another calculator. An optional server-side shared-code gate protects the page for a private group.
+
+## Private access
+
+Set `SITE_ACCESS_CODE` in `.env.local` for the standard Next.js/Vercel workflow. The included Vinext/Cloudflare preview reads the same variable from an ignored `.dev.vars` file; copy `.dev.vars.example` to `.dev.vars` when using `npm run dev`. Configure `SITE_ACCESS_CODE` as a server-side environment variable in Vercel project settings. The value is checked only on the server and is never exposed through a `NEXT_PUBLIC_` variable or stored in local storage.
+
+After a correct code is entered, the app sets a signed, secure HttpOnly cookie for 30 days. The cookie uses `SameSite=Lax` and `Secure` in production. Leave `SITE_ACCESS_CODE` empty or unconfigured to disable the gate, which keeps local development convenient.
+
+This app does not use ChatGPT/OpenAI login, OAuth, user accounts, registration, or an authentication database.
 
 ## Service pack configuration
 
@@ -52,7 +60,13 @@ public/currency/dl.png
 public/currency/bgl.png
 ```
 
-The repository includes clean labeled placeholder PNGs because no official redistribution license for the in-game item art was confirmed. Replace them with approved World Lock, Diamond Lock, and Blue Gem Lock artwork at the same paths; no code change is required. The UI also replaces any failed image with a compact WL/DL/BGL text badge, so broken-image icons are never shown.
+The files at these paths are the World Lock, Diamond Lock, and Blue Gem Lock screenshots supplied for this private calculator. The UI renders the local files directly and replaces any failed image with a compact WL/DL/BGL text badge, so broken-image icons are never shown.
+
+## World
+
+Growtopia Service World: **OLXLVL**
+
+The world name is centralized in [`config/site.ts`](config/site.ts). The top world bar, access screen, and copied service results all read from that one setting.
 
 ## Development
 
@@ -84,4 +98,4 @@ vercel
 vercel --prod
 ```
 
-No environment variables or external services are required.
+`SITE_ACCESS_CODE` is optional. Configure it as a server-side Vercel environment variable to enable the private gate; leave it empty for public/local access.

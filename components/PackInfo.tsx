@@ -61,6 +61,24 @@ export function PackInfo() {
             </article>
           ))}
         </div>
+        <div className="flex flex-col gap-3 border-t border-white/[0.07] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-600">
+            Currency scale
+          </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-600">
+            <CurrencyAmount totalWL={1} />
+            <span aria-hidden="true">·</span>
+            <span className="inline-flex items-center gap-2">
+              <CurrencyAmount totalWL={100} />
+              <span>= 100 WL</span>
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="inline-flex items-center gap-2">
+              <CurrencyAmount totalWL={10_000} />
+              <span>= 100 DL</span>
+            </span>
+          </div>
+        </div>
       </div>
     </section>
   );

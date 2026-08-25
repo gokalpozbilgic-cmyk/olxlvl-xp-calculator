@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { RecommendationCard } from "@/components/RecommendationCard";
 import { RequiredXpSummary } from "@/components/RequiredXpSummary";
 import {
@@ -13,6 +13,7 @@ import {
   getXPForNextLevel,
   validateCalculatorInput,
   type CalculatorFieldErrors,
+  type CalculatorInput,
 } from "@/lib/xp";
 
 type Calculation = OptimizationResult & {
@@ -24,11 +25,52 @@ type Calculation = OptimizationResult & {
 
 type FieldName = "currentLevel" | "currentXP" | "targetLevel";
 
+const QUICK_TARGETS = [50, 75, 100, 125] as const;
+const AUTO_CALCULATE_DELAY_MS = 150;
 const inputClassName =
   "h-13 w-full rounded-xl border border-white/10 bg-[#080d18] px-4 text-base font-medium text-white outline-none transition placeholder:text-slate-700 hover:border-white/15 focus:border-cyan-300/40 focus:ring-2 focus:ring-cyan-300/15 aria-[invalid=true]:border-rose-400/50 aria-[invalid=true]:focus:ring-rose-400/10";
 
 function parseInput(value: string): number {
   return value.trim() === "" ? Number.NaN : Number(value);
+}
+
+function getInput(
+  currentLevel: string,
+  currentXP: string,
+  targetLevel: string,
+): CalculatorInput {
+  return {
+    currentLevel: parseInput(currentLevel),
+    currentXP: parseInput(currentXP),
+    targetLevel: parseInput(targetLevel),
+  };
+}
+
+function createCalculation(
+  input: CalculatorInput,
+  previous: Calculation | null,
+): Calculation {
+  const requiredXP = calculateRequiredXP(
+    input.currentLevel,
+    input.currentXP,
+    input.targetLevel,
+  );
+
+  if (
+    previous?.currentLevel === input.currentLevel &&
+    previous.targetLevel === input.targetLevel &&
+    previous.requiredXP === requiredXP
+  ) {
+    return previous;
+  }
+
+  return {
+    ...optimizePacks(requiredXP),
+    currentLevel: input.currentLevel,
+    requiredXP,
+    revision: (previous?.revision ?? 0) + 1,
+    targetLevel: input.targetLevel,
+  };
 }
 
 export function CalculatorForm() {
@@ -37,6 +79,7 @@ export function CalculatorForm() {
   const [targetLevel, setTargetLevel] = useState("125");
   const [errors, setErrors] = useState<CalculatorFieldErrors>({});
   const [calculation, setCalculation] = useState<Calculation | null>(null);
+  const currentLevelRef = useRef<HTMLInputElement>(null);
   const parsedCurrentLevel = parseInput(currentLevel);
 
   const currentLevelXP = (() => {
@@ -50,6 +93,29 @@ export function CalculatorForm() {
     return getXPForNextLevel(parsedCurrentLevel);
   })();
 
+  useEffect(() => {
+    const desktopPointer = window.matchMedia(
+      "(min-width: 768px) and (pointer: fine)",
+    );
+    if (desktopPointer.matches) {
+      currentLevelRef.current?.focus({ preventScroll: true });
+      currentLevelRef.current?.select();
+    }
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const input = getInput(currentLevel, currentXP, targetLevel);
+      const nextErrors = validateCalculatorInput(input);
+      if (Object.keys(nextErrors).length > 0) return;
+
+      setErrors({});
+      setCalculation((previous) => createCalculation(input, previous));
+    }, AUTO_CALCULATE_DELAY_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [currentLevel, currentXP, targetLevel]);
+
   function updateField(field: FieldName, value: string) {
     if (field === "currentLevel") setCurrentLevel(value);
     if (field === "currentXP") setCurrentXP(value);
@@ -62,11 +128,7 @@ export function CalculatorForm() {
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const input = {
-      currentLevel: parseInput(currentLevel),
-      currentXP: parseInput(currentXP),
-      targetLevel: parseInput(targetLevel),
-    };
+    const input = getInput(currentLevel, currentXP, targetLevel);
     const nextErrors = validateCalculatorInput(input);
 
     if (Object.keys(nextErrors).length > 0) {
@@ -74,20 +136,8 @@ export function CalculatorForm() {
       return;
     }
 
-    const requiredXP = calculateRequiredXP(
-      input.currentLevel,
-      input.currentXP,
-      input.targetLevel,
-    );
-    const optimized = optimizePacks(requiredXP);
     setErrors({});
-    setCalculation((previous) => ({
-      ...optimized,
-      currentLevel: input.currentLevel,
-      targetLevel: input.targetLevel,
-      requiredXP,
-      revision: (previous?.revision ?? 0) + 1,
-    }));
+    setCalculation((previous) => createCalculation(input, previous));
   }
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLFormElement>) {
@@ -97,15 +147,23 @@ export function CalculatorForm() {
     }
   }
 
+  function resetCalculator() {
+    setCurrentLevel("1");
+    setCurrentXP("0");
+    setTargetLevel("125");
+    setErrors({});
+    setCalculation(null);
+  }
+
   return (
     <div>
       <form
-        className="rounded-3xl border border-white/10 bg-[#0e1524]/95 p-5 shadow-2xl shadow-black/30 sm:p-7"
+        className="rounded-3xl border border-white/10 bg-[#0e1524]/95 p-5 shadow-2xl shadow-black/30 sm:p-6"
         noValidate
         onKeyDown={handleKeyDown}
         onSubmit={handleSubmit}
       >
-        <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div className="mb-5 flex items-end justify-between gap-3">
           <div>
             <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-cyan-300">
               Progress input
@@ -114,10 +172,16 @@ export function CalculatorForm() {
               Calculate your service
             </h2>
           </div>
-          <p className="text-xs text-slate-600">Levels 1–125 · exact progression</p>
+          <button
+            className="rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 transition hover:bg-white/[0.04] hover:text-slate-300 focus:outline-none focus:ring-2 focus:ring-cyan-300/50"
+            onClick={resetCalculator}
+            type="button"
+          >
+            Reset
+          </button>
         </div>
 
-        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2 lg:grid-cols-[1fr_1.25fr_1fr_auto] lg:items-start">
+        <div className="grid gap-x-4 gap-y-5 md:grid-cols-3">
           <Field
             error={errors.currentLevel}
             helper="Levels 1–124"
@@ -133,6 +197,7 @@ export function CalculatorForm() {
               max={124}
               min={1}
               onChange={(event) => updateField("currentLevel", event.target.value)}
+              ref={currentLevelRef}
               step={1}
               type="number"
               value={currentLevel}
@@ -143,8 +208,8 @@ export function CalculatorForm() {
             error={errors.currentXP}
             helper={
               currentLevelXP
-                ? `XP already earned at your current level · max ${(currentLevelXP - 1).toLocaleString("en-US")}`
-                : "XP already earned at your current level"
+                ? `XP inside this level · max ${(currentLevelXP - 1).toLocaleString("en-US")}`
+                : "XP already earned inside this level"
             }
             id="current-xp"
             label="Current XP"
@@ -193,32 +258,52 @@ export function CalculatorForm() {
               type="number"
               value={targetLevel}
             />
-          </Field>
+            <div aria-label="Quick target levels" className="mt-2 grid grid-cols-4 gap-1.5">
+              {QUICK_TARGETS.map((quickTarget) => {
+                const disabled =
+                  Number.isInteger(parsedCurrentLevel) &&
+                  parsedCurrentLevel >= quickTarget;
+                const selected = targetLevel === String(quickTarget);
 
-          <div className="sm:col-span-2 lg:col-span-1 lg:pt-6">
-            <button
-              className="h-13 w-full rounded-xl bg-cyan-300 px-7 text-sm font-black tracking-[0.1em] text-slate-950 shadow-lg shadow-cyan-950/20 transition hover:bg-cyan-200 active:translate-y-px focus:outline-none focus:ring-2 focus:ring-cyan-100 focus:ring-offset-2 focus:ring-offset-[#0e1524] lg:w-auto"
-              type="submit"
-            >
-              CALCULATE
-            </button>
-          </div>
+                return (
+                  <button
+                    aria-pressed={selected}
+                    className="rounded-lg border border-white/[0.08] bg-white/[0.025] px-2 py-1.5 font-mono text-[10px] font-semibold text-slate-500 transition hover:border-white/15 hover:text-slate-300 focus:outline-none focus:ring-2 focus:ring-cyan-300/40 disabled:cursor-not-allowed disabled:opacity-25 aria-pressed:border-cyan-300/30 aria-pressed:bg-cyan-300/[0.08] aria-pressed:text-cyan-200"
+                    disabled={disabled}
+                    key={quickTarget}
+                    onClick={() => updateField("targetLevel", String(quickTarget))}
+                    type="button"
+                  >
+                    {quickTarget}
+                  </button>
+                );
+              })}
+            </div>
+          </Field>
+        </div>
+
+        <div className="mt-5 flex flex-col gap-3 border-t border-white/[0.07] pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[11px] text-slate-600">
+            Results update automatically when all fields are valid.
+          </p>
+          <button
+            className="h-12 w-full rounded-xl bg-cyan-300 px-7 text-sm font-black tracking-[0.1em] text-slate-950 shadow-lg shadow-cyan-950/20 transition hover:bg-cyan-200 active:translate-y-px focus:outline-none focus:ring-2 focus:ring-cyan-100 focus:ring-offset-2 focus:ring-offset-[#0e1524] sm:w-auto"
+            type="submit"
+          >
+            CALCULATE
+          </button>
         </div>
       </form>
 
       {calculation ? (
-        <div
-          aria-live="polite"
-          className="results-reveal mt-6"
-          key={calculation.revision}
-        >
+        <div aria-live="polite" className="results-reveal mt-5" key={calculation.revision}>
           <RequiredXpSummary
             currentLevel={calculation.currentLevel}
             requiredXP={calculation.requiredXP}
             targetLevel={calculation.targetLevel}
           />
 
-          <div className="mt-5 grid gap-5 lg:grid-cols-2">
+          <div className="mt-4 grid gap-4 lg:grid-cols-2">
             <RecommendationCard
               combination={calculation.fastest}
               currentLevel={calculation.currentLevel}
@@ -244,16 +329,9 @@ export function CalculatorForm() {
           </div>
         </div>
       ) : (
-        <div className="mt-6 rounded-2xl border border-dashed border-white/10 bg-black/10 px-6 py-10 text-center sm:py-12">
-          <span
-            aria-hidden="true"
-            className="mx-auto grid size-9 place-items-center rounded-lg border border-white/10 bg-white/[0.03] font-mono text-xs text-slate-600"
-          >
-            XP
-          </span>
-          <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-500">
-            Enter your current progress to compare the fastest and cheapest
-            leveling options.
+        <div className="mt-5 rounded-2xl border border-dashed border-white/10 bg-black/10 px-6 py-8 text-center">
+          <p className="text-sm leading-6 text-slate-500">
+            Enter your progress to compare the fastest and cheapest options.
           </p>
         </div>
       )}

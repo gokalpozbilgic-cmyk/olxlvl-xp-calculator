@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { packs } from "@/config/packs";
 import { CurrencyAmount } from "@/components/CurrencyAmount";
+import { siteConfig } from "@/config/site";
 import { formatCurrency } from "@/lib/currency";
 import type { PackCombination } from "@/lib/optimizer";
 import { formatMinutes } from "@/lib/time";
@@ -74,7 +75,7 @@ export function RecommendationCard({
     const breakdown = selectedPacks
       .map((pack) => `${pack.count}x ${pack.name}`)
       .join("\n");
-    const text = `${title} XP SERVICE\n\nLevel ${currentLevel} → ${targetLevel}\nRequired XP: ${requiredXP.toLocaleString("en-US")}\n\n${breakdown}\n\nXP Delivered: ${combination.totalXP.toLocaleString("en-US")}\nExtra XP: ${combination.extraXP.toLocaleString("en-US")}\nTime: ${formatMinutes(combination.totalMinutes)}\nPrice: ${formatCurrency(combination.totalPriceWL)}`;
+    const text = `${title}\nLevel ${currentLevel} → ${targetLevel}\nNeed: ${requiredXP.toLocaleString("en-US")} XP\n\n${breakdown}\n\nTime: ${formatMinutes(combination.totalMinutes)}\nPrice: ${formatCurrency(combination.totalPriceWL)}\nWorld: ${siteConfig.world}`;
 
     try {
       await navigator.clipboard.writeText(text);
@@ -89,7 +90,7 @@ export function RecommendationCard({
 
   return (
     <article
-      className={`group relative overflow-hidden rounded-3xl border bg-[#0d1422] p-5 shadow-xl shadow-black/20 sm:p-7 ${styles.border}`}
+      className={`group relative overflow-hidden rounded-3xl border bg-[#0d1422] p-5 shadow-xl shadow-black/20 sm:p-6 ${styles.border}`}
     >
       <div
         aria-hidden="true"
@@ -114,65 +115,61 @@ export function RecommendationCard({
           </span>
         </header>
 
-        <div className="mt-7">
+        <div className="mt-5">
           <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-600">
             Total price
           </p>
           <CurrencyAmount prominent totalWL={combination.totalPriceWL} />
         </div>
 
-        <div className="mt-7 grid grid-cols-2 gap-3">
-          <div className="rounded-2xl border border-white/[0.07] bg-black/15 px-4 py-3">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-600">
-              Service time
-            </p>
-            <p className="mt-1 text-xl font-semibold tracking-tight text-white tabular-nums">
-              {formatMinutes(combination.totalMinutes)}
-            </p>
-          </div>
-          <div className="rounded-2xl border border-white/[0.07] bg-black/15 px-4 py-3">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-600">
-              Extra XP
-            </p>
-            <p className="mt-1 text-xl font-semibold tracking-tight text-white tabular-nums">
-              {combination.extraXP.toLocaleString("en-US")}
-            </p>
-          </div>
+        <div className="mt-5 rounded-2xl border border-white/[0.07] bg-black/15 px-4 py-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-600">
+            Service time
+          </p>
+          <p className="mt-1 text-xl font-semibold tracking-tight text-white tabular-nums">
+            {formatMinutes(combination.totalMinutes)}
+          </p>
         </div>
 
-        <div className="mt-7">
+        <div className="mt-5">
           <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-600">
             Pack breakdown
           </p>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <div className="mt-3 grid gap-2">
             {selectedPacks.map((pack) => (
               <div
                 className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 ${packAccentClasses[pack.accent]}`}
                 key={pack.id}
               >
-                <span className="text-xs font-semibold uppercase tracking-[0.12em]">
-                  {pack.name}
-                </span>
                 <span className="text-xl font-bold tabular-nums">
-                  <span className="mr-1 text-xs font-medium opacity-60">×</span>
                   {pack.count}
+                  <span className="mx-1.5 text-xs font-medium opacity-60">×</span>
+                  <span className="text-xs font-semibold uppercase tracking-[0.12em]">
+                    {pack.name}
+                  </span>
                 </span>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="mt-7 flex items-end justify-between gap-4 border-t border-white/[0.07] pt-5">
-          <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-600">
-              XP delivered
+        <div className="mt-5 flex flex-col gap-4 border-t border-white/[0.07] pt-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-500">
+            <p>
+              Delivered{" "}
+              <span className="font-semibold text-slate-300 tabular-nums">
+                {combination.totalXP.toLocaleString("en-US")} XP
+              </span>
             </p>
-            <p className="mt-1 text-lg font-semibold text-slate-200 tabular-nums">
-              {combination.totalXP.toLocaleString("en-US")} XP
+            <p>
+              Extra{" "}
+              <span className="font-semibold text-slate-300 tabular-nums">
+                {combination.extraXP.toLocaleString("en-US")} XP
+              </span>
             </p>
           </div>
           <button
-            className="min-w-28 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-slate-300 transition hover:border-white/20 hover:bg-white/[0.07] hover:text-white focus:outline-none focus:ring-2 focus:ring-cyan-300/60"
+            className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-slate-300 transition hover:border-white/20 hover:bg-white/[0.07] hover:text-white focus:outline-none focus:ring-2 focus:ring-cyan-300/60 sm:w-auto sm:min-w-28"
             onClick={copyResult}
             type="button"
           >
