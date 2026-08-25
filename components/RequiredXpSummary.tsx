@@ -27,7 +27,7 @@ export function RequiredXpSummary({
             XP Required
           </h2>
         </div>
-        <p className="max-w-full break-words text-[clamp(2rem,7vw,3.5rem)] font-semibold leading-none tracking-[-0.055em] text-white tabular-nums">
+        <p className="max-w-full break-words text-[clamp(2rem,7vw,3.5rem)] font-bold leading-none tracking-[-0.055em] text-white tabular-nums">
           {requiredXP.toLocaleString("en-US")}
           <span className="ml-2 text-[0.36em] font-semibold tracking-[0.08em] text-cyan-300">
             XP

@@ -1,29 +1,9 @@
-import { cookies } from "next/headers";
-import { AccessGate } from "@/components/AccessGate";
 import { CalculatorForm } from "@/components/CalculatorForm";
 import { PackInfo } from "@/components/PackInfo";
 import { WorldBar } from "@/components/WorldBar";
 import { siteConfig } from "@/config/site";
-import {
-  ACCESS_COOKIE_NAME,
-  getConfiguredAccessCode,
-  isValidAccessSession,
-} from "@/lib/access";
 
-export const dynamic = "force-dynamic";
-
-export default async function Home() {
-  const accessCode = getConfiguredAccessCode();
-
-  if (accessCode) {
-    const cookieStore = await cookies();
-    const hasAccess = await isValidAccessSession(
-      cookieStore.get(ACCESS_COOKIE_NAME)?.value,
-      accessCode,
-    );
-    if (!hasAccess) return <AccessGate />;
-  }
-
+export default function Home() {
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#070b14] text-slate-100">
       <div
@@ -39,7 +19,7 @@ export default async function Home() {
             XP
           </div>
           <div>
-            <p className="text-base font-semibold tracking-tight text-slate-100 sm:text-lg">
+            <p className="text-base font-bold tracking-tight text-slate-100 sm:text-lg">
               {siteConfig.name}
             </p>
             <p className="text-xs text-slate-500 sm:text-sm">{siteConfig.subtitle}</p>
@@ -55,7 +35,7 @@ export default async function Home() {
             <p className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-cyan-300 sm:text-xs">
               Level planning, solved
             </p>
-            <h1 className="max-w-2xl text-[clamp(2.35rem,6vw,4rem)] font-semibold leading-[0.98] tracking-[-0.06em] text-white">
+            <h1 className="max-w-2xl text-[clamp(2.35rem,6vw,4rem)] font-bold leading-[0.98] tracking-[-0.06em] text-white">
               Your target level. Two clear paths.
             </h1>
             <p className="mt-4 max-w-xl text-sm leading-6 text-slate-400 sm:text-base">
@@ -70,7 +50,7 @@ export default async function Home() {
         </section>
 
         <footer className="mx-auto mt-12 flex max-w-[1060px] flex-col gap-2 border-t border-white/[0.06] pt-6 text-[11px] leading-5 text-slate-700 sm:mt-16 sm:flex-row sm:items-center sm:justify-between">
-          <p>{siteConfig.name} · private service utility</p>
+          <p>{siteConfig.name} · service utility</p>
           <p>Progression verified through Level 125 · prices include food</p>
         </footer>
       </div>

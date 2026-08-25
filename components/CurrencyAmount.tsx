@@ -27,10 +27,10 @@ export function CurrencyAmount({
 
   return (
     <span
-      className={`inline-grid max-w-full grid-flow-col auto-cols-max items-center gap-x-3 font-semibold tabular-nums ${
+      className={`inline-grid max-w-full grid-flow-col auto-cols-max items-center gap-x-3 tabular-nums ${
         prominent
-          ? "text-[clamp(1.55rem,5vw,2.45rem)] tracking-[-0.04em] text-white"
-          : "text-sm text-slate-200"
+          ? "text-[clamp(1.55rem,5vw,2.45rem)] font-bold tracking-[-0.04em] text-white"
+          : "text-sm font-semibold text-slate-200"
       }`}
       aria-label={currencyParts
         .map(({ value, denomination }) => `${value} ${denomination}`)

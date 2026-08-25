@@ -28,7 +28,7 @@ type FieldName = "currentLevel" | "currentXP" | "targetLevel";
 const QUICK_TARGETS = [50, 75, 100, 125] as const;
 const AUTO_CALCULATE_DELAY_MS = 150;
 const inputClassName =
-  "h-13 w-full rounded-xl border border-white/10 bg-[#080d18] px-4 text-base font-medium text-white outline-none transition placeholder:text-slate-700 hover:border-white/15 focus:border-cyan-300/40 focus:ring-2 focus:ring-cyan-300/15 aria-[invalid=true]:border-rose-400/50 aria-[invalid=true]:focus:ring-rose-400/10";
+  "h-13 w-full rounded-xl border border-white/10 bg-[#080d18] px-4 text-base font-semibold text-white outline-none transition placeholder:text-slate-700 hover:border-white/15 focus:border-cyan-300/40 focus:ring-2 focus:ring-cyan-300/15 aria-[invalid=true]:border-rose-400/50 aria-[invalid=true]:focus:ring-rose-400/10";
 
 function parseInput(value: string): number {
   return value.trim() === "" ? Number.NaN : Number(value);
@@ -350,7 +350,7 @@ type FieldProps = {
 function Field({ children, error, helper, id, label }: FieldProps) {
   return (
     <div>
-      <label className="mb-2 block text-sm font-medium text-slate-300" htmlFor={id}>
+      <label className="mb-2 block text-sm font-semibold text-slate-300" htmlFor={id}>
         {label}
       </label>
       {children}
